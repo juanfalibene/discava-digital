@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta httpequiv="Permissions-Policy" content="interest-cohort=()" />
+  <meta name="description"
+    content="Explore Juan Falibene's 7-inch vinyl collection on Discava! Filter by folder, decade, condition, and preview tracks on YouTube and Spotify." />
+  <meta name="author" content="Juan Falibene" />
+  <!-- Google Tag Manager -->
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-P69Q8WK2');</script>
+  <!-- End Google Tag Manager -->
+  <title>7" Collection - Discava! Vinyl Digging</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" type="image/x-icon" href="img/favicon.png" />
+  <link rel="canonical" href="https://dev.juanfalibene.com/discava/collection.html" />
+  <script type="module" src="js/collection_main.js"></script>
+</head>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P69Q8WK2" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header class="header" id="header">
+    <div class="logo">
+      <h1><a href="./index.html">Discava!</a></h1>
+    </div>
+    <nav class="navbar" id="navbar">
+      <ul>
+        <li class="nav-item"><a href="./index.html#diggin">Digging</a></li>
+        <li class="nav-item"><a href="./collection.html">7" Collection</a></li>
+        <li class="nav-item"><a href="./about.html">About</a></li>
+      </ul>
+    </nav>
+    <button class="hamburger-button" id="hamburgerButton">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main>
+    <section class="collection-section">
+      <div class="collection-header">
+        <h2>7" COLLECTION &amp; WANTLIST</h2>
+        <p class="collection-intro">
+          Handpicked 45 RPM soul, funk, disco &amp; jazz singles. Filter, check tracklists, and listen on YouTube or Spotify.
+        </p>
+      </div>
+
+      <!-- Barra de filtros rápidos -->
+      <div class="collection-controls" id="collectionControls">
+        <div class="collection-search-row">
+          <input
+            type="text"
+            id="collectionSearchInput"
+            class="collection-search-input"
+            placeholder="Filter by artist, track, label, or catalog#..."
+          />
+          <div class="collection-folder-pills" role="group" aria-label="Collection source filter">
+            <button type="button" class="folder-pill active" data-source="all">All</button>
+            <button type="button" class="folder-pill" data-source="collection">Collection</button>
+            <button type="button" class="folder-pill" data-source="wantlist">Wantlist</button>
+          </div>
+        </div>
+
+        <div class="collection-selects-row">
+          <select id="collectionDecadeFilter" class="custom-select">
+            <option value="all">All Decades</option>
+            <option value="1960">1960s</option>
+            <option value="1970">1970s</option>
+            <option value="1980">1980s</option>
+            <option value="1990">1990s+</option>
+            <option value="unknown">No Year</option>
+          </select>
+
+          <select id="collectionConditionFilter" class="custom-select">
+            <option value="all">All Conditions</option>
+          </select>
+
+          <select id="collectionSortSelect" class="custom-select">
+            <option value="year-desc">Year (Newest)</option>
+            <option value="year-asc">Year (Oldest)</option>
+            <option value="artist-asc">Artist (A-Z)</option>
+            <option value="date-desc">Recently Added</option>
+          </select>
+
+          <button type="button" id="collectionRefreshCacheBtn" class="btn-action-single collection-cache-btn">
+            Refresh Cache
+          </button>
+        </div>
+
+        <div class="collection-status-bar">
+          <span id="collectionCountStatus">Loading 7" collection...</span>
+          <span id="collectionCacheStatus" class="collection-cache-status"></span>
+        </div>
+      </div>
+
+      <!-- Estado de error global -->
+      <div id="collectionError" class="collection-error hide-div" role="alert"></div>
+
+      <!-- Grid de carátulas -->
+      <div id="collectionResults" class="discos collection-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal de detalle del single 7" -->
+  <div id="releaseModal" class="collection-modal hide-div" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="collection-modal-backdrop" id="modalBackdrop"></div>
+    <div class="collection-modal-content">
+      <button type="button" id="modalCloseBtn" class="collection-modal-close" aria-label="Close modal">✕</button>
+      <div id="modalBody" class="collection-modal-body"></div>
+    </div>
+  </div>
+
+  <footer></footer>
+
+  <!-- Template de tarjeta de 7" -->
+  <template id="collection-card-template">
+    <article class="disco collection-card" tabindex="0">
+      <div class="collection-cover-wrap">
+        <img src="./img/cover.jpg?v=2" alt="" loading="lazy" />
+        <span class="collection-badge-folder"></span>
+        <span class="collection-loading-dot hide-div" title="Fetching Discogs details..."></span>
+      </div>
+      <div class="disco-info">
+        <p class="disco-title collection-card-artist"></p>
+        <p class="collection-card-title"></p>
+        <p class="disco-year collection-card-meta"></p>
+        <p class="disco-label collection-card-label"></p>
+      </div>
+    </article>
+  </template>
+</body>
+
+</html>
+
