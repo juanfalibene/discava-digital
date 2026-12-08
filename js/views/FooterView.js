@@ -31,4 +31,35 @@ export function initFooter() {
       <small>© 2023 Discava! @ SEPE 11-23</small>
     </div>
   `;
+
+  trackVisitSilently();
+}
+
+function trackVisitSilently() {
+  try {
+    if (sessionStorage.getItem('discava_visit_logged')) return;
+    sessionStorage.setItem('discava_visit_logged', '1');
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'discava_visit',
+      page: window.location.pathname,
+      referrer: document.referrer || 'direct',
+    });
+
+    // Solo envía al endpoint PHP cuando no estamos en localhost estático
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      fetch('./counter.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          page: window.location.pathname,
+          referrer: document.referrer || '',
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+  } catch (_) {
+    // Silencioso si sessionStorage o fetch están bloqueados
+  }
 }
