@@ -13,15 +13,59 @@ const BASE_URL = "https://api.discogs.com/database/";
 // --- Función principal de búsqueda ---
 // Construye la URL con todos los parámetros y devuelve los datos de la API.
 // Devuelve: { pagination, results } o lanza un error.
-export async function fetchReleases(query, genre, format, page = 1, label) {
-  const searchQuery = query.replace(/ /g, "-");
-  const searchGenre = `&genre=funk+%2F+soul`;
-  const searchStyle = `&style=${genre}`;
-  const nameofLabel = label !== undefined ? `&label=${label}` : "";
-  const filterFormat = `&format=${format}`;
-  const numberOfPage = page !== 1 ? `&page=${page}` : "";
+const JAZZ_STYLES = new Set(["soul-jazz", "jazz-funk", "fusion", "latin-jazz"]);
 
-  const url = `${BASE_URL}search?q=${searchQuery}&type=release${filterFormat}${searchGenre}${searchStyle}${nameofLabel}${numberOfPage}&${AUTH_CONSUMER}`;
+export async function fetchReleases(
+  query,
+  genre,
+  format,
+  page = 1,
+  label,
+  searchType = "all"
+) {
+  const params = new URLSearchParams();
+  params.set("type", "release");
+  params.append("format", "Vinyl");
+  params.append("format", `${format}"`);
+
+  const trimmedQuery = (query || "").trim();
+  if (trimmedQuery) {
+    if (searchType === "artist") {
+      params.set("artist", trimmedQuery);
+    } else if (searchType === "title") {
+      params.set("release_title", trimmedQuery);
+    } else if (searchType === "label") {
+      params.set("label", trimmedQuery);
+    } else {
+      params.set("q", trimmedQuery);
+    }
+  }
+
+  // Mantiene el foco en música negra / analógica (Funk/Soul y Jazz) sin incluir House/Electronic
+  const cleanStyle = genre ? decodeURIComponent(genre.replace(/\+/g, " ")).trim() : "funk / soul";
+  const normalizedStyle = cleanStyle.toLowerCase();
+
+  if (JAZZ_STYLES.has(normalizedStyle)) {
+    params.set("genre", "Jazz");
+    params.set("style", cleanStyle);
+  } else {
+    params.set("genre", "Funk / Soul");
+    if (normalizedStyle !== "funk / soul") {
+      params.set("style", cleanStyle);
+    }
+  }
+
+  if (label !== undefined) {
+    params.set("label", label);
+  }
+
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+
+  params.set("per_page", "25");
+
+  const url = `${BASE_URL}search?${params.toString()}&${AUTH_CONSUMER}`;
 
   console.log("[Model] Fetching URL:", url);
 

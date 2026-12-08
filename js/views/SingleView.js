@@ -6,6 +6,7 @@
 // =============================================================================
 
 import { findMatchingVideos, saveToFavorites, isFavorite } from "../models/SingleModel.js";
+import { buildSpotifySearchUrl, buildYouTubeSearchUrl } from "../models/CollectionModel.js";
 import { addListenLinkToNavbar } from "./NavView.js";
 
 // --- Render del disco principal ---
@@ -27,7 +28,7 @@ export function renderSingleDisco(data, typeOfVersion) {
   const divSingleInfo = div.querySelector(".single-disco-info"); // guardado antes de appendChild
 
   // Portada
-  coverDiscoImg.src = data.images?.[0]?.uri ?? "./../img/cover.jpg";
+  coverDiscoImg.src = data.images?.[0]?.uri ?? "./img/cover.jpg?v=2";
   coverDiscoImg.alt = data.title;
 
   // Título: "Artista - Título"
@@ -97,15 +98,33 @@ export function renderSingleDisco(data, typeOfVersion) {
     }
     trackItem.appendChild(trackText);
 
-    // Botones de video para cada track (dentro del mismo li)
-    if (data.videos) {
-      const matchingVideos = findMatchingVideos(track, data.videos);
-      if (matchingVideos.length > 0) {
-        // Añadimos el botón directamente al li
-        trackItem.appendChild(createPlayButton(matchingVideos[0]));
-      }
+    const trackActions = document.createElement("div");
+    trackActions.classList.add("collection-track-links");
+
+    const trackArtist = track.artists?.[0]?.name ?? artistName;
+    const matchingVideos = data.videos ? findMatchingVideos(track, data.videos) : [];
+
+    if (matchingVideos.length > 0) {
+      trackActions.appendChild(createPlayButton(matchingVideos[0]));
+    } else {
+      const ytLink = document.createElement("a");
+      ytLink.href = buildYouTubeSearchUrl(trackArtist, track.title);
+      ytLink.target = "_blank";
+      ytLink.rel = "noopener noreferrer";
+      ytLink.className = "btn-track-ext btn-yt";
+      ytLink.textContent = "YT";
+      trackActions.appendChild(ytLink);
     }
-    
+
+    const spotifyLink = document.createElement("a");
+    spotifyLink.href = buildSpotifySearchUrl(trackArtist, track.title);
+    spotifyLink.target = "_blank";
+    spotifyLink.rel = "noopener noreferrer";
+    spotifyLink.className = "btn-track-ext btn-sp";
+    spotifyLink.textContent = "Spotify";
+    trackActions.appendChild(spotifyLink);
+
+    trackItem.appendChild(trackActions);
     singleTracklistUL.appendChild(trackItem);
   }
 
@@ -196,7 +215,7 @@ export function renderVersions(versions, toFormat) {
     a.href = `./single.html#${params.toString()}`;
 
     const thumb = li.querySelector("img");
-    thumb.src = version.thumb === "" ? "./../img/cover.jpg" : version.thumb;
+    thumb.src = version.thumb === "" ? "./img/cover.jpg?v=2" : version.thumb;
 
     const divInfo = li.querySelector(".disco-version-info");
     const titleP = document.createElement("p");
@@ -238,7 +257,7 @@ export function renderCompilations(compilations) {
 
     img.src =
       compilation.cover_image.includes("spacer.gif") || compilation.cover_image === ""
-        ? "./../img/cover.jpg"
+        ? "./img/cover.jpg?v=2"
         : compilation.cover_image;
     img.alt = compilation.title;
 

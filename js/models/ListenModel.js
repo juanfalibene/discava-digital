@@ -28,15 +28,32 @@ export function getYouTubeId(url) {
   return match ? match[1] : null;
 }
 /**
+ * Extrae los IDs de YouTube únicos de todos los favoritos (máx. 50 para watch_videos).
+ */
+export function getPlaylistVideoIds(favorites) {
+  const ids = favorites
+    .map((f) => f.videos?.[0]?.uri)
+    .map((uri) => getYouTubeId(uri))
+    .filter((id) => id !== null);
+
+  return [...new Set(ids)].slice(0, 50);
+}
+
+/**
  * Genera una URL de playlist de YouTube basada en todos los favoritos.
  */
 export function generateGlobalPlaylistUrl(favorites) {
-  const ids = favorites
-    .map(f => f.videos?.[0]?.uri) // Cogemos el primer video de cada disco
-    .map(uri => getYouTubeId(uri))
-    .filter(id => id !== null); // Limpiamos nulos
-    
+  const ids = getPlaylistVideoIds(favorites);
   if (ids.length === 0) return null;
-  
+
   return `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`;
+}
+
+/**
+ * Formatea los favoritos en texto plano para copiar al portapapeles.
+ */
+export function formatTracklistForClipboard(favorites) {
+  return favorites
+    .map((f, index) => `${index + 1}. ${f.artist} — ${f.title}`)
+    .join("\n");
 }

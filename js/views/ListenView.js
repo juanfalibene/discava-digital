@@ -45,7 +45,7 @@ export function renderPlaylist(favorites, onRemove, onPlay) {
     // 1. Imagen (Arriba)
     const infoDiv = document.createElement("div");
     infoDiv.classList.add("playlist-info");
-    infoDiv.innerHTML = `<img src="${disco.cover || './img/cover.jpg'}" alt="${disco.title}" class="playlist-thumb">`;
+    infoDiv.innerHTML = `<img src="${disco.cover || './img/cover.jpg?v=2'}" alt="${disco.title}" class="playlist-thumb">`;
 
     // 2. Detalles (Texto)
     const detailsDiv = document.createElement("div");
@@ -132,6 +132,21 @@ export function renderVideo(videoId) {
   videoPlayerContainer.innerHTML = `
     <iframe width="100%" height="500" 
       src="https://www.youtube.com/embed/${videoId}?autoplay=1&controls=1" 
+      frameborder="0" allow="autoplay; encrypted-media" allowfullscreen>
+    </iframe>
+  `;
+}
+
+export function renderPlaylistEmbed(videoIds) {
+  if (!videoIds || videoIds.length === 0) {
+    videoPlayerContainer.innerHTML = "<p>No playable YouTube videos found in your saved records.</p>";
+    return;
+  }
+  const [firstId, ...restIds] = videoIds;
+  const playlistParam = restIds.length > 0 ? `playlist=${restIds.join(",")}&` : "";
+  videoPlayerContainer.innerHTML = `
+    <iframe width="100%" height="500"
+      src="https://www.youtube.com/embed/${firstId}?${playlistParam}autoplay=1&controls=1"
       frameborder="0" allow="autoplay; encrypted-media" allowfullscreen>
     </iframe>
   `;

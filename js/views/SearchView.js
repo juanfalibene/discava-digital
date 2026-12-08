@@ -7,6 +7,7 @@
 // --- Referencias al DOM ---
 // Centralizamos aquí todos los querySelector/getElementById de la búsqueda.
 export const searchInput = document.getElementById("search-query");
+export const searchTypeMenu = document.getElementById("search-type");
 export const genreMenu = document.getElementById("menu-genre");
 export const btnFormat7 = document.getElementById("7");
 export const btnFormat12 = document.getElementById("12");
@@ -16,6 +17,10 @@ export const btnSearch = document.getElementById("search-btn");
 // Vacía el contenedor de tarjetas y el de filtros.
 export function emptyContainer() {
   document.querySelector(".discos").innerHTML = "";
+  document.querySelector(".disco-filters").innerHTML = "";
+}
+
+export function clearFilters() {
   document.querySelector(".disco-filters").innerHTML = "";
 }
 
@@ -54,7 +59,7 @@ export function renderDiscos(results, filterFormat) {
 
     coverDiscoImg.src =
       disco.cover_image.includes("spacer.gif") || disco.cover_image === ""
-        ? "./../img/cover.jpg"
+        ? "./img/cover.jpg?v=2"
         : disco.cover_image;
     coverDiscoImg.alt = disco.title;
 

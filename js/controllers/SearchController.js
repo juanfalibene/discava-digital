@@ -7,12 +7,14 @@
 import { fetchReleases, sortByYear, sortByWant } from "../models/SearchModel.js";
 import {
   searchInput,
+  searchTypeMenu,
   genreMenu,
   btnFormat7,
   btnFormat12,
   btnSearch,
   emptyContainer,
   clearDiscos,
+  clearFilters,
   renderDiscos,
   renderNoResults,
   renderPagination,
@@ -77,7 +79,8 @@ async function search(query, genre, format, page = 1, label) {
   const filterFormat = `&format=${format}`;
 
   try {
-    const data = await fetchReleases(query, genre, format, page, label);
+    const searchType = searchTypeMenu?.value ?? "all";
+    const data = await fetchReleases(query, genre, format, page, label, searchType);
     const { pagination, results } = data;
 
     if (pagination.items >= 1) {
@@ -91,8 +94,8 @@ async function search(query, genre, format, page = 1, label) {
       renderNoResults(query);
     }
 
-    // Creamos los botones de filtro e inyectamos los callbacks
-    // Fix #1: usamos clearDiscos() de la Vista en lugar de tocar el DOM directamente
+    // Creamos los botones de filtro sin duplicarlos
+    clearFilters();
     renderFilterButton("year", () => {
       clearDiscos();
       renderDiscos(sortByYear(results.slice()), filterFormat);
